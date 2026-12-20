@@ -48,6 +48,20 @@ differs from the code blocks below in these places:
   models, which also caches their ImageNet weights; `/workspace/env.sh`
   activates the environment and sets `TORCH_HOME`.
 
+First pod run (20 December 2026, RTX 4090 in EU-RO-1, image
+`runpod/pytorch:2.2.0-py3.10-cuda12.1.1-devel-ubuntu22.04`): two more setup
+fixes. `--no-build-isolation` needs setuptools and wheel in the environment
+(now in `requirements-pod.txt`). cocoapi-aitod's `_mask.pyx` names
+`../common/maskApi.c` in a `# distutils: sources` line that Cython 3 adds
+to setup.py's own `common/maskApi.c`, so the C file was compiled twice and
+linking failed; `setup_pod.sh` now clones cocoapi-aitod, deletes those
+lines and installs from the clone. With both fixes the setup ends with
+`torch 2.1.2+cu121 cuda True NVIDIA GeForce RTX 4090`, `mmcv 2.1.0 mmdet
+3.3.0`, `aitodpycocotools ok`, the CenterNet models built and `40 passed`.
+The pod's disk writes at roughly 30 MB/s, so installing the environment
+takes about 5 minutes. A network volume needs at least $5 of account
+credit to create.
+
 Use `source /workspace/env.sh` wherever the steps below say
 `source /workspace/envs/env-modern/bin/activate`. The test count is now
 39 passed, 1 skipped on the Mac and 40 passed on the pod.

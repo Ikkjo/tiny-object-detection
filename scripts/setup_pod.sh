@@ -28,9 +28,20 @@ uv pip install --index-strategy unsafe-best-match \
   --extra-index-url https://download.pytorch.org/whl/cu121 \
   -f https://download.openmmlab.com/mmcv/dist/cu121/torch2.1/index.html \
   torch==2.1.2 torchvision==0.16.2 mmcv==2.1.0 -r "$REPO/requirements-pod.txt"
-# its setup.py imports numpy at the top, so build it in this environment
-uv pip install --no-build-isolation \
-  "git+https://github.com/jwwangchn/cocoapi-aitod.git@$COCOAPI_AITOD_COMMIT#subdirectory=aitodpycocotools"
+# cocoapi-aitod: its _mask.pyx also names ../common/maskApi.c in a
+# "# distutils: sources" line, which Cython 3 adds to setup.py's own
+# common/maskApi.c, so the C file is compiled twice and linking fails; drop
+# those lines. Its setup.py imports numpy at the top, so it is built in this
+# environment (--no-build-isolation; hence setuptools and wheel in
+# requirements-pod.txt).
+cd "$WS/code"
+if [ ! -d cocoapi-aitod ]; then
+  git clone https://github.com/jwwangchn/cocoapi-aitod.git
+fi
+git -C cocoapi-aitod checkout -- . && git -C cocoapi-aitod checkout "$COCOAPI_AITOD_COMMIT"
+sed -i '/^# distutils: sources/d; /^# distutils: include_dirs/d' \
+  cocoapi-aitod/aitodpycocotools/aitodpycocotools/_mask.pyx
+uv pip install --no-build-isolation ./cocoapi-aitod/aitodpycocotools
 uv pip check
 
 cd "$WS/code"

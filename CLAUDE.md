@@ -36,6 +36,56 @@ The final result is one of two outcomes, still to be decided:
 - **B. Survey plus a new method.** Do A, then propose an improvement to an
   existing detector or a new architecture.
 
+## Current plan (agreed with the professor, December 2026)
+
+The core papers have been read. Next, in order.
+
+**Datasets for this work: two, COCO and AI-TOD-v2.** COCO is the general
+measure, and AI-TOD-v2 is the dataset focused purely on tiny objects.
+SODA-D stays documented in `docs/datasets/` but is set aside for now
+(decided 20 December 2026). `docs/datasets/selection.md` still lists three
+datasets, pending team agreement.
+
+What people did for tiny objects falls into two groups: **assignment rules**
+(RFLA, NWD-RKA, DotD, GA: they change how training picks positives, not the
+network) and **detectors** (TTFNet, YOLC, HANet, DQ-DETR).
+
+1. **Inference baselines of the two point-based detectors, CenterNet and
+   CornerNet, with the published COCO weights.** No training at this stage.
+   - On COCO val: reproduce the published numbers, to check our setup.
+   - On AI-TOD-v2 test: run the same COCO weights directly, with COCO classes
+     mapped to AI-TOD classes (car, truck and bus → vehicle; boat → ship;
+     person; airplane). Storage-tank, bridge, swimming-pool and wind-mill
+     have no COCO class (2.1% of test objects). This measures how COCO-trained
+     point detectors cope with tiny aerial objects. It is not comparable to
+     published AI-TOD-v2 results, which all come from detectors trained on
+     AI-TOD-v2 trainval.
+   - Get to know the code and connect it to the papers.
+
+   Training on AI-TOD-v2 comes later, when we change the method and need a
+   trained reference to compare against.
+
+   The professor also suggested VisDrone. It has published CornerNet and
+   CenterNet results, so it can serve as an extra check.
+2. **Benchmark what already exists:** detectors trained with those
+   assignment rules, and tiny-object detectors such as TTFNet(-GA) and YOLC.
+   Then go back through the CenterNet paper, part by part, comparing what
+   each detector changed (`docs/literature/centernet-reading-guide.md`),
+   before building a pool of ideas.
+
+   **Survey modern tiny-object methods that treat objects as points.**
+   Examples: centre-heatmap detectors (HANet, YOLC, M-CenterNet), satellite-video
+   detectors (DSFNet, CKDNet), centre and Gaussian label assignment (DotD,
+   NWD, RFLA) and point supervision (Point Teacher). Start from
+   `docs/literature/centernet-follow-ups.md` and
+   `docs/literature/centernet-tiny-object-problems.md`.
+3. **Improve one of those approaches,** for example with a new training
+   criterion. Measure the change against the baselines from step 1.
+
+Speed is not a constraint at the start. Whether the point formulation has
+structural limits, such as a CNN backbone suiting it better than a
+transformer, is part of the question.
+
 ## Guiding principle
 
 For every design choice in a paper, ask **why it was done that way** and
@@ -146,7 +196,8 @@ AI-TOD "tiny" is under 16×16 px. Always state which definition a number uses.
   reproduced.
 - **Framework:** PyTorch where possible, so results are comparable. CenterNet
   code is the official implementation or MMDetection.
-- **Hardware:** modest. Target GPU and VRAM: **TODO**.
+- **Hardware:** a GPU rented on RunPod when a run needs one (the Mac used for
+  development has no NVIDIA GPU). Which GPU and how much VRAM: **TODO**.
 
 ### Git workflow
 

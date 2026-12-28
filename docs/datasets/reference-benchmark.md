@@ -13,7 +13,7 @@ Every number has a source, listed in [section 7](#7-sources). **TBD** means
 we haven't checked it against a primary source yet, and *(est.)* means we
 derived the number ourselves. "Measured" means we computed it from the official
 annotation files with
-[`scripts/coco_size_stats.py`](../../scripts/coco_size_stats.py) [S27].
+[`scripts/data_stats/coco_size_stats.py`](../../scripts/data_stats/coco_size_stats.py) [S27].
 
 ## Short answer: is there a standard dataset for tiny object detection?
 
@@ -328,5 +328,5 @@ benchmark, but didn't shortlist them.
 - [S24] Cheng et al. — <https://arxiv.org/abs/2207.14096>
 - [S25] Kos & Belter — <https://yadda.icm.edu.pl/baztech/element/bwmeta1.element.baztech-0914b536-d052-40f7-b712-0487146494e0/c/Kos_Deep_PAR_3_2023.pdf>
 - [S26] <https://arxiv.org/abs/2503.20516>
-- [S27] Our measurement: [`scripts/coco_size_stats.py`](../../scripts/coco_size_stats.py) run on the official `annotations_trainval2017.zip` (downloaded 21 Nov 2026)
+- [S27] Our measurement: [`scripts/data_stats/coco_size_stats.py`](../../scripts/data_stats/coco_size_stats.py) run on the official `annotations_trainval2017.zip` (downloaded 21 Nov 2026)
 - [S28] LVIS dataset page — <https://www.lvisdataset.org/dataset>

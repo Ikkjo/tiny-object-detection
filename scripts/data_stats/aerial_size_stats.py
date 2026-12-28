@@ -5,11 +5,11 @@ common record, and prints (and optionally saves as JSON) the numbers we use to
 compare datasets for tiny-object work.
 
 Usage:
-  python3 -I scripts/aerial_size_stats.py --format coco     --name AI-TOD-v2/val  ann.json [more.json ...]
-  python3 -I scripts/aerial_size_stats.py --format visdrone --name VisDrone/val   annotations_dir [--sizes sizes.json]
-  python3 -I scripts/aerial_size_stats.py --format dota     --name DOTA-v2/train  labelTxt_dir    [--sizes sizes.json]
-  python3 -I scripts/aerial_size_stats.py --format xview    --name xView/train    xView_train.geojson
-  python3 -I scripts/aerial_size_stats.py --format sodaa    --name SODA-A/train   annotations_dir
+  python3 -I scripts/data_stats/aerial_size_stats.py --format coco     --name AI-TOD-v2/val  ann.json [more.json ...]
+  python3 -I scripts/data_stats/aerial_size_stats.py --format visdrone --name VisDrone/val   annotations_dir [--sizes sizes.json]
+  python3 -I scripts/data_stats/aerial_size_stats.py --format dota     --name DOTA-v2/train  labelTxt_dir    [--sizes sizes.json]
+  python3 -I scripts/data_stats/aerial_size_stats.py --format xview    --name xView/train    xView_train.geojson
+  python3 -I scripts/data_stats/aerial_size_stats.py --format sodaa    --name SODA-A/train   annotations_dir
   add --json out.json to save the summary.
 
 --sizes is an optional JSON mapping image file stem -> [width, height] for

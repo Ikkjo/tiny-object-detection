@@ -37,7 +37,7 @@ How to run it: [README.md](README.md).
 AI-TOD-v2 has images with up to 2,667 objects. With MMDetection's default of
 300 detections per image, 7.0% of AI-TOD-v2 test objects can't be found
 whatever the model does; with all 900 queries kept, 1.2%
-([`scripts/detection_cap_stats.py`](../../scripts/detection_cap_stats.py)).
+([`scripts/data_stats/detection_cap_stats.py`](../../scripts/data_stats/detection_cap_stats.py)).
 DQ-DETR's main change is to set the number of queries from an estimate of how
 many objects the image holds ([DQ-DETR paper](https://arxiv.org/abs/2404.03507)).
 

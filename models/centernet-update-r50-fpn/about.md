@@ -17,7 +17,7 @@ How to run it: [README.md](README.md).
 
 | Property | Value | Source |
 |---|---|---|
-| Parameters / FLOPs | **TBD** | — |
+| Parameters / FLOPs | 32.29M counted in the checkpoint (backbone 23.51, neck 3.87, head 4.92); FLOPs **TBD** | our count, [`scripts/evaluation/count_params.py`](../../scripts/evaluation/count_params.py) |
 | Output stride | FPN levels with strides 8, 16, 32, 64 and 128, so the finest is **8**. Objects are assigned to a level by size | [MMDetection config](https://github.com/open-mmlab/mmdetection/blob/main/configs/centernet/centernet-update_r50-caffe_fpn_ms-1x_coco.py), [CenterNet2 model zoo](https://github.com/xingyizhou/CenterNet2/blob/master/docs/MODEL_ZOO.md) |
 | Training memory | 3.3 GB per GPU (MMDetection) | [MMDetection configs page](https://github.com/open-mmlab/mmdetection/tree/main/configs/centernet) |
 | Training schedule | 12 epochs, SGD, learning rate 0.01 per batch of 16 | [MMDetection configs page](https://github.com/open-mmlab/mmdetection/tree/main/configs/centernet) |

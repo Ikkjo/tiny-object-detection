@@ -528,4 +528,4 @@ We would change the decision if:
 - [M44] Zhou et al., *Probabilistic two-stage detection* (CenterNet2) — <https://arxiv.org/abs/2103.07461>
 - [M45] FairMOT repository (HRNet-W18 option with a CenterNet-style head) — <https://github.com/ifzhang/FairMOT>
 - [M46] HRNet object detection repository (Faster R-CNN with HRNetV2-W18) — <https://github.com/HRNet/HRNet-Object-Detection>
-- [M47] Our script [`scripts/detection_cap_stats.py`](../../scripts/detection_cap_stats.py), run on the AI-TOD-v2 test annotations
+- [M47] Our script [`scripts/data_stats/detection_cap_stats.py`](../../scripts/data_stats/detection_cap_stats.py), run on the AI-TOD-v2 test annotations

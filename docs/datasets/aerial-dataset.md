@@ -14,7 +14,7 @@ Every number has a source, listed in [section 7](#7-sources). **TBD** means
 we haven't checked it against a primary source yet, and *(est.)* means we
 derived the number ourselves. "Measured" means we computed it from the
 annotation files with
-[`scripts/aerial_size_stats.py`](../../scripts/aerial_size_stats.py) [S1].
+[`scripts/data_stats/aerial_size_stats.py`](../../scripts/data_stats/aerial_size_stats.py) [S1].
 Object size is the box size √(w·h) in pixels, at the image's original
 resolution. "Tiny" means under 16 px (the AI-TOD definition), and COCO's
 "small" means an area under 32² px.
@@ -352,7 +352,7 @@ papers and how they relate to the research directions are discussed in
 
 ## 7. Sources
 
-- [S1] Our measurement: [`scripts/aerial_size_stats.py`](../../scripts/aerial_size_stats.py) run on the annotation files. VisDrone2019-DET and DOTA-v1.5 from the Ultralytics GitHub release archives (downloaded 21 Nov 2026; images streamed and discarded, only annotations and image sizes kept). AI-TOD-v2, SODA-A and DOTA-v2.0 annotation files from the official download folders (downloaded 22 Nov 2026). xView train labels from the Kaggle mirror hassanmojab/xview-dataset (downloaded 22 Nov 2026). The files and a provenance log with URLs and SHA-256 checksums are kept outside the repo
+- [S1] Our measurement: [`scripts/data_stats/aerial_size_stats.py`](../../scripts/data_stats/aerial_size_stats.py) run on the annotation files. VisDrone2019-DET and DOTA-v1.5 from the Ultralytics GitHub release archives (downloaded 21 Nov 2026; images streamed and discarded, only annotations and image sizes kept). AI-TOD-v2, SODA-A and DOTA-v2.0 annotation files from the official download folders (downloaded 22 Nov 2026). xView train labels from the Kaggle mirror hassanmojab/xview-dataset (downloaded 22 Nov 2026). The files and a provenance log with URLs and SHA-256 checksums are kept outside the repo
 - [S2] Wang et al., *Tiny Object Detection in Aerial Images* (AI-TOD), ICPR 2020 — <https://cs.paperswithcode.com/paper/tiny-object-detection-in-aerial-images>
 - [S3] AI-TOD repository (toolkit, licence, `cocoapi-aitod`) — <https://github.com/jwwangchn/AI-TOD>
 - [S4] Xu et al., *Detecting tiny objects in aerial images: A normalized Wasserstein distance and a new benchmark* (AI-TOD-v2), ISPRS J. 2022 — <https://arxiv.org/abs/2206.13996>

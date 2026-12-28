@@ -13,7 +13,7 @@ on crops changes them.
 Crowd boxes (iscrowd = 1) are left out, as in the evaluation.
 
 Usage:
-  python3 -I scripts/detection_cap_stats.py ann.json [--caps 100 128 300 900 1500]
+  python3 -I scripts/data_stats/detection_cap_stats.py ann.json [--caps 100 128 300 900 1500]
   add --json out.json to save the numbers.
 """
 import argparse

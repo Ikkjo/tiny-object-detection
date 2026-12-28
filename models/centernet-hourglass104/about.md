@@ -21,11 +21,11 @@ How to run it: [README.md](README.md).
 | Property | Value | Source |
 |---|---|---|
 | Output stride | 4 | [paper](https://arxiv.org/abs/1904.07850) |
-| Parameters | 186.44M | [Corner2Net](https://arxiv.org/abs/2411.15772), comparison table |
+| Parameters | 186.44M; our count of `ctdet_coco_hg.pth` is 191.28M (hourglass network 184.27M, output heads about 3.6M); the difference is **TBD** | [Corner2Net](https://arxiv.org/abs/2411.15772), comparison table; [`scripts/evaluation/count_params.py`](../../scripts/evaluation/count_params.py) |
 | Test time (TITAN Xp) | 71 ms per image with no augmentation, 129 ms with flip, 674 ms with multi-scale | [model zoo](https://github.com/xingyizhou/CenterNet/blob/master/readme/MODEL_ZOO.md) |
 | Training in the official repo | 109 hours on 5 GPUs, batch 24, 50 epochs, fine-tuned from an ExtremeNet model | [model zoo](https://github.com/xingyizhou/CenterNet/blob/master/readme/MODEL_ZOO.md), [training script](https://github.com/xingyizhou/CenterNet/blob/master/experiments/ctdet_coco_hg.sh) |
 | Code setup | Same as CenterNet DLA-34: tested with PyTorch 0.4.1. The Hourglass network itself has no deformable convolutions, but the model loader imports the DLA and ResNet networks that need DCNv2, so DCNv2 must still compile (or those imports be removed, *untried*) | [install guide](https://github.com/xingyizhou/CenterNet/blob/master/readme/INSTALL.md), [model.py](https://github.com/xingyizhou/CenterNet/blob/master/src/lib/models/model.py) |
-| Detections kept per image | 100, set both by the `--K` test option and by a fixed `max_per_image = 100` in the detector code. On AI-TOD-v2 a cap of 100 puts 26.1% of test objects out of reach, so we raise both to 1,500 | [opts.py](https://github.com/xingyizhou/CenterNet/blob/master/src/lib/opts.py), [base_detector.py](https://github.com/xingyizhou/CenterNet/blob/master/src/lib/detectors/base_detector.py), [`scripts/detection_cap_stats.py`](../../scripts/detection_cap_stats.py) |
+| Detections kept per image | 100, set both by the `--K` test option and by a fixed `max_per_image = 100` in the detector code. On AI-TOD-v2 a cap of 100 puts 26.1% of test objects out of reach, so we raise both to 1,500 | [opts.py](https://github.com/xingyizhou/CenterNet/blob/master/src/lib/opts.py), [base_detector.py](https://github.com/xingyizhou/CenterNet/blob/master/src/lib/detectors/base_detector.py), [`scripts/data_stats/detection_cap_stats.py`](../../scripts/data_stats/detection_cap_stats.py) |
 
 ## Published results
 
@@ -46,7 +46,7 @@ ranges.
 It can also run on AI-TOD-v2 without training. COCO's car, bus, truck, boat,
 person and airplane cover AI-TOD's vehicle, ship, person and airplane, which
 are 97.7% of AI-TOD-v2 objects (per-class counts from
-`scripts/aerial_size_stats.py`, see the
+`scripts/data_stats/aerial_size_stats.py`, see the
 [aerial dataset notes](../../docs/datasets/aerial-dataset.md)). That result
 would mostly measure the gap between everyday photos and aerial images, so it
 is optional.

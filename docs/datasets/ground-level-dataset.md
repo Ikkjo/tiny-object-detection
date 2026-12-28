@@ -213,7 +213,7 @@ DyFrDet reports 31.3 AP and 15.1 AP_eS on SODA-D test at 1200x1200 input in Tabl
 
 ## 7. Sources
 
-- [S1] We measured the official annotations in `data/` on 24 Nov 2026 with [`aerial_size_stats.py`](../../scripts/aerial_size_stats.py) in `--format coco` mode at stride 4. Pass SODA-D's train, val, and test files together for the combined results, or one at a time for the split results. For TinyPerson, pass the train and test files for the same split together.
+- [S1] We measured the official annotations in `data/` on 24 Nov 2026 with [`aerial_size_stats.py`](../../scripts/data_stats/aerial_size_stats.py) in `--format coco` mode at stride 4. Pass SODA-D's train, val, and test files together for the combined results, or one at a time for the split results. For TinyPerson, pass the train and test files for the same split together.
   - The script keeps boxes with positive width and height and skips annotations with a truthy `ignore` or `iscrowd`. For the TinyPerson results excluding uncertain boxes, also remove annotations where `annotation.get("uncertain", False)` is truthy from copies of the detection JSONs before running the same command. Keep all image records.
   - For the SODA-D area bands, take `area = bbox[2] * bbox[3]` from each retained horizontal box. Count `lo < area <= hi` in each band and divide by 278,433 foreground boxes. The script's SODA area-band output covers polygon inputs.
   - The official SODA-D OneDrive `Annotations.zip` contains `train.json`, `val.json`, and `test.json`. It has 9,135,191 bytes and SHA-256 `a97964dc6af2be5f81c9c0725c354fdfc259b8deeb0037c1ad81cbf1262ff1fb`.

@@ -1,6 +1,6 @@
 """Object size statistics for a COCO-format instances file.
 
-Usage: python3 -I scripts/coco_size_stats.py <instances.json> [<instances.json> ...]
+Usage: python3 -I scripts/data_stats/coco_size_stats.py <instances.json> [<instances.json> ...]
 
 Reports, excluding crowd annotations:
   - counts of images, instances, categories

@@ -22,7 +22,7 @@ How to run it: [README.md](README.md).
 | Property | Value | Source |
 |---|---|---|
 | Output stride | 4 (a 512×512 input gives a 128×128 output) | [paper](https://arxiv.org/abs/1904.07850) |
-| Parameters / FLOPs | DLA-34 backbone: 15.7M parameters, 3.1 GMACs at 224×224 (ImageNet classifier version). Full detector: **TBD** | [timm model card](https://huggingface.co/timm/dla34.in1k) |
+| Parameters / FLOPs | DLA-34 backbone: 15.7M parameters, 3.1 GMACs at 224×224 (ImageNet classifier version). Full detector (with deformable convolutions, `ctdet_coco_dla_2x`): 20.19M parameters counted in the checkpoint by [`scripts/evaluation/count_params.py`](../../scripts/evaluation/count_params.py); FLOPs **TBD** | [timm model card](https://huggingface.co/timm/dla34.in1k) |
 | Loss | Focal loss on the heatmap (α = 2, β = 4), L1 for size (λ_size = 0.1) and offset (λ_off = 1) | [paper](https://arxiv.org/abs/1904.07850) |
 | Training in the paper | 512×512 input, batch 128 on 8 GPUs, 140 epochs (2.5 days on 8 TITAN V). The 37.4 AP model (`2x`) uses 230 epochs | [paper](https://arxiv.org/abs/1904.07850), [model zoo](https://github.com/xingyizhou/CenterNet/blob/master/readme/MODEL_ZOO.md) |
 | Training memory | **TBD** | — |

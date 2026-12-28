@@ -44,6 +44,10 @@ training run), so anyone can get the same file again.
 | [`dino-r50`](dino-r50/) | DINO with ResNet-50 | Anchor-free runner-up (Track C) | MMDetection 3.x |
 | [`faster-rcnn-r50-fpn-rfla`](faster-rcnn-r50-fpn-rfla/) | Faster R-CNN with ResNet-50, FPN and RFLA | Label-assignment nominee (Track C) | mmdet-rfla (AI-TOD-v2 only) |
 | [`faster-rcnn-r50-fpn-nwdrka`](faster-rcnn-r50-fpn-nwdrka/) | Faster R-CNN with ResNet-50, FPN and NWD-RKA | Label-assignment runner-up (Track C) | mmdet-aitod (AI-TOD-v2 only) |
+| [`ttfnet-ga-darknet53`](ttfnet-ga-darknet53/) | TTFNet with DarkNet-53 and Gaussian assignment | Point-based detector trained on AI-TOD, inference only (group B) | GaussianAssignment (MMDetection 2.19 fork) |
+| [`ttfnet-ga-mitb1`](ttfnet-ga-mitb1/) | TTFNet with MiT-B1 and Gaussian assignment | The same with a transformer backbone (group B) | GaussianAssignment |
+| [`dq-detr-r50`](dq-detr-r50/) | DQ-DETR with ResNet-50 | Tiny-object DETR trained on AI-TOD-v2, inference only (group B) | DQ-DETR repo |
+| [`dome-detr-l`](dome-detr-l/) | Dome-DETR-L | Strongest released AI-TOD-v2 model, inference only (group B) | Dome-DETR repo |
 
 ## Adding a model
 

@@ -1,16 +1,21 @@
 """Turn detector output into COCO-format result records.
 
-Input boxes are [x1, y1, x2, y2] in original image pixels, with COCO category
-ids. With target "aitod", ids are mapped to AI-TOD-v2 and detections of
-unmapped classes are dropped. Records are sorted by score and capped at
-max_dets (1,500 for AI-TOD-v2, which is what its evaluation counts).
+Input boxes are [x1, y1, x2, y2] in original image pixels. Targets:
+  coco    COCO category ids, kept as they are
+  aitod   COCO category ids, mapped to AI-TOD-v2; unmapped classes dropped
+  native  the model already predicts the dataset's own ids (trained on
+          AI-TOD); ids not in valid_ids (AI-TOD-v2's 0-7 by default) are
+          dropped, e.g. a DETR's spare output slot
+Records are sorted by score and capped at max_dets (1,500 for AI-TOD-v2,
+which is what its evaluation counts).
 """
 import numpy as np
 
-from .classes import COCO_TO_AITOD
+from .classes import AITOD_IDS, COCO_TO_AITOD
 
 
-def to_records(image_id, boxes_xyxy, scores, coco_category_ids, target, max_dets):
+def to_records(image_id, boxes_xyxy, scores, coco_category_ids, target, max_dets,
+               valid_ids=AITOD_IDS):
     boxes = np.asarray(boxes_xyxy, dtype=np.float64).reshape(-1, 4)
     scores = np.asarray(scores, dtype=np.float64).reshape(-1)
     cats = np.asarray(coco_category_ids, dtype=np.int64).reshape(-1)
@@ -20,6 +25,9 @@ def to_records(image_id, boxes_xyxy, scores, coco_category_ids, target, max_dets
     if target == "aitod":
         cats = np.array([COCO_TO_AITOD.get(int(c), -1) for c in cats], dtype=np.int64)
         keep = cats >= 0
+        boxes, scores, cats = boxes[keep], scores[keep], cats[keep]
+    elif target == "native":
+        keep = np.isin(cats, list(valid_ids))
         boxes, scores, cats = boxes[keep], scores[keep], cats[keep]
     elif target != "coco":
         raise ValueError(f"unknown target {target!r}")

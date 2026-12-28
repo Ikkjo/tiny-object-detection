@@ -1,6 +1,6 @@
 import pytest
 
-from baselines.predictions import to_records
+from common.predictions import to_records
 
 
 def test_coco_target_converts_xyxy_to_xywh():
@@ -14,6 +14,13 @@ def test_aitod_target_maps_and_drops_unmapped():
     recs = to_records(0, boxes, [0.5, 0.8, 0.7], [8, 4, 9], "aitod", 100)
     # motorcycle (4) dropped; truck (8) -> vehicle 5; boat (9) -> ship 3
     assert [(r["category_id"], r["score"]) for r in recs] == [(3, 0.7), (5, 0.5)]
+
+
+def test_native_target_keeps_aitod_ids_and_drops_spare_slots():
+    boxes = [[0, 0, 5, 5], [1, 1, 4, 4], [2, 2, 9, 9]]
+    recs = to_records(0, boxes, [0.5, 0.8, 0.7], [5, 8, 0], "native", 100)
+    # 8 is DETR's spare ninth slot, not an AI-TOD-v2 class
+    assert [(r["category_id"], r["score"]) for r in recs] == [(0, 0.7), (5, 0.5)]
 
 
 def test_sorted_by_score_and_capped():
@@ -34,3 +41,10 @@ def test_length_mismatch_raises():
 def test_unknown_target_raises():
     with pytest.raises(ValueError):
         to_records(1, [[0, 0, 1, 1]], [0.5], [1], "visdrone", 10)
+
+
+def test_native_target_with_other_valid_ids():
+    # e.g. an annotation file numbering its classes 1-8
+    recs = to_records(0, [[0, 0, 1, 1]] * 2, [0.5, 0.6], [0, 8], "native", 10,
+                      valid_ids=range(1, 9))
+    assert [r["category_id"] for r in recs] == [8]

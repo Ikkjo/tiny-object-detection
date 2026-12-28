@@ -18,7 +18,7 @@ also what Claude uses as its instructions in this repo.
 | `docs/models/` | Model research: which models we compare and why |
 | `docs/` | Other research notes and decisions (e.g. `model-selection.md`) |
 | `models/` | One folder per chosen model: how to run it (`README.md`), details (`about.md`) and our results (`results.md`) |
-| `scripts/` | Analysis and helper scripts |
+| `scripts/` | Analysis, inference and evaluation scripts, by folder (see [scripts/README.md](scripts/README.md)) |
 | `data/`, `checkpoints/`, `outputs/` | Datasets, model weights and experiment outputs. **Not tracked by git** |
 
 ## How we work
@@ -33,25 +33,25 @@ also what Claude uses as its instructions in this repo.
 
 ## Scripts
 
-`scripts/coco_size_stats.py` reports object size shares for any COCO-format
+`scripts/data_stats/coco_size_stats.py` reports object size shares for any COCO-format
 annotation file, in AI-TOD size bins (box size) and COCO size bins (mask area):
 
 ```bash
-python3 scripts/coco_size_stats.py data/coco/annotations/instances_val2017.json
+python3 scripts/data_stats/coco_size_stats.py data/coco/annotations/instances_val2017.json
 ```
 
-`scripts/aerial_size_stats.py` reports object sizes, density, image resolution
+`scripts/data_stats/aerial_size_stats.py` reports object sizes, density, image resolution
 and CenterNet target statistics for aerial datasets in their native annotation
 formats (COCO JSON, VisDrone, DOTA, xView, SODA-A):
 
 ```bash
-python3 scripts/aerial_size_stats.py --format coco --name "AI-TOD-v2 val" data/ai-tod-v2/aitodv2_val.json
+python3 scripts/data_stats/aerial_size_stats.py --format coco --name "AI-TOD-v2 val" data/ai-tod-v2/aitodv2_val.json
 ```
 
-`scripts/detection_cap_stats.py` counts how many objects a detector can't
+`scripts/data_stats/detection_cap_stats.py` counts how many objects a detector can't
 find because it keeps too few detections per image (for caps of 100, 128,
 300, 900 and 1,500):
 
 ```bash
-python3 scripts/detection_cap_stats.py data/ai-tod-v2/aitodv2_test.json
+python3 scripts/data_stats/detection_cap_stats.py data/ai-tod-v2/aitodv2_test.json
 ```

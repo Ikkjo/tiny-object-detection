@@ -4,7 +4,7 @@
 
 **Goal:** Run CenterNet (4 backbones), CornerNet (Hourglass-104) and CenterNet Update (R-50 FPN) with their published COCO weights on COCO val 2017 (reproduction) and AI-TOD-v2 test (zero-shot), saving predictions, scores and sample heatmaps, and browse them in FiftyOne.
 
-**Architecture:** Small tested helpers in `scripts/baselines/` (class mapping, result records, heatmap cropping, run folders, config adapters) are written and unit-tested on the Mac. Two thin runners call the official detector code: `scripts/run_centernet.py` (official CenterNet repo, DCNv2 swapped for torchvision) and `scripts/run_mmdet.py` (MMDetection 3.x). They run on one RunPod A40 pod with a network volume. `scripts/evaluate.py` scores runs; `scripts/fiftyone_view.py` shows them on the Mac.
+**Architecture:** Small tested helpers in `scripts/common/` (class mapping, result records, heatmap cropping, run folders, config adapters) are written and unit-tested on the Mac. Two thin runners call the official detector code: `scripts/inference/run_centernet.py` (official CenterNet repo, DCNv2 swapped for torchvision) and `scripts/inference/run_mmdet.py` (MMDetection 3.x). They run on one RunPod A40 pod with a network volume. `scripts/evaluation/evaluate.py` scores runs; `scripts/evaluation/fiftyone_view.py` shows them on the Mac.
 
 **Tech Stack:** Python 3.10 (pod) / 3.11 (Mac), PyTorch 2.1.2 + CUDA 12.1, torchvision 0.16.2, MMEngine 0.10.4, MMCV 2.1.0, MMDetection 3.3.0, pycocotools, aitodpycocotools, FiftyOne, pytest, uv.
 
@@ -83,19 +83,19 @@ Two cautions for the pod steps:
 | `requirements-pod.txt` | Pod environment (`env-modern`), everything except torch and MMCV |
 | `pytest.ini` | Test discovery |
 | `tests/conftest.py` | Puts `scripts/` on the import path |
-| `scripts/baselines/__init__.py` | Package marker |
-| `scripts/baselines/classes.py` | COCO ids, AI-TOD-v2 ids, the mapping |
-| `scripts/baselines/predictions.py` | Detector boxes → COCO result records |
-| `scripts/baselines/heatmaps.py` | Crop heatmaps to the image, find 3×3 peaks, save internals |
-| `scripts/baselines/sample.py` | The fixed sample of images that get internals |
-| `scripts/baselines/run_record.py` | Run folder, settings, progress log, checksums |
-| `scripts/baselines/mmdet_cfg.py` | Adapt MMDetection test pipeline and test_cfg |
-| `scripts/evaluate.py` | Score predictions with pycocotools or cocoapi-aitod |
+| `scripts/common/__init__.py` | Package marker |
+| `scripts/common/classes.py` | COCO ids, AI-TOD-v2 ids, the mapping |
+| `scripts/common/predictions.py` | Detector boxes → COCO result records |
+| `scripts/common/heatmaps.py` | Crop heatmaps to the image, find 3×3 peaks, save internals |
+| `scripts/common/sample.py` | The fixed sample of images that get internals |
+| `scripts/common/run_record.py` | Run folder, settings, progress log, checksums |
+| `scripts/common/mmdet_cfg.py` | Adapt MMDetection test pipeline and test_cfg |
+| `scripts/evaluation/evaluate.py` | Score predictions with pycocotools or cocoapi-aitod |
 | `scripts/patches/centernet_dcn_v2.py` | Drop-in DCN module for the CenterNet repo |
-| `scripts/run_centernet.py` | Runner for the official CenterNet code |
-| `scripts/run_mmdet.py` | Runner for MMDetection 3.x models |
-| `scripts/setup_pod.sh` | Builds `env-modern` and the CenterNet checkout on the pod |
-| `scripts/fiftyone_view.py` | Loads runs into FiftyOne on the Mac |
+| `scripts/inference/run_centernet.py` | Runner for the official CenterNet code |
+| `scripts/inference/run_mmdet.py` | Runner for MMDetection 3.x models |
+| `scripts/pod/setup_pod.sh` | Builds `env-modern` and the CenterNet checkout on the pod |
+| `scripts/evaluation/fiftyone_view.py` | Loads runs into FiftyOne on the Mac |
 | `tests/test_*.py` | One test file per helper module |
 | `docs/baseline-runs.md` | How to run everything, and the results summary |
 | `models/<model>/` | README, about, results per model |
@@ -117,7 +117,7 @@ Paths on the pod (network volume at `/workspace`):
 ### Task 0: Branch and Mac environment
 
 **Files:**
-- Create: `requirements-mac.txt`, `pytest.ini`, `tests/conftest.py`, `scripts/baselines/__init__.py`
+- Create: `requirements-mac.txt`, `pytest.ini`, `tests/conftest.py`, `scripts/common/__init__.py`
 
 - [ ] **Step 1: Create the branch** (the uncommitted notes and spec come along)
 
@@ -156,7 +156,7 @@ import sys
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
 ```
 
-- [ ] **Step 5: Write `scripts/baselines/__init__.py`**
+- [ ] **Step 5: Write `scripts/common/__init__.py`**
 
 ```python
 """Helpers shared by the baseline runners (see docs/specs/baseline-runs-design.md)."""
@@ -175,7 +175,7 @@ Expected: `no tests ran` (exit code 5). That is fine at this point.
 - [ ] **Step 7: Commit (after the user's go-ahead)**
 
 ```bash
-git add requirements-mac.txt pytest.ini tests/conftest.py scripts/baselines/__init__.py
+git add requirements-mac.txt pytest.ini tests/conftest.py scripts/common/__init__.py
 git commit -m "feat: test setup for baseline runs"
 ```
 
@@ -184,13 +184,13 @@ git commit -m "feat: test setup for baseline runs"
 ### Task 1: Class ids and the COCO → AI-TOD-v2 mapping
 
 **Files:**
-- Create: `scripts/baselines/classes.py`
+- Create: `scripts/common/classes.py`
 - Test: `tests/test_classes.py`
 
 - [ ] **Step 1: Write the failing test**
 
 ```python
-from baselines.classes import (AITOD_MAPPED_COCO_INDICES, COCO_IDS, aitod_id,
+from common.classes import (AITOD_MAPPED_COCO_INDICES, COCO_IDS, aitod_id,
                                coco_id, coco_index)
 
 
@@ -224,9 +224,9 @@ def test_mapped_indices():
 - [ ] **Step 2: Run it to make sure it fails**
 
 Run: `.venv/bin/python -m pytest tests/test_classes.py`
-Expected: FAIL with `ModuleNotFoundError: No module named 'baselines.classes'`
+Expected: FAIL with `ModuleNotFoundError: No module named 'common.classes'`
 
-- [ ] **Step 3: Write `scripts/baselines/classes.py`**
+- [ ] **Step 3: Write `scripts/common/classes.py`**
 
 ```python
 """Class ids for COCO and AI-TOD-v2, and the COCO -> AI-TOD-v2 mapping.
@@ -285,7 +285,7 @@ Expected: `4 passed`
 - [ ] **Step 5: Commit (after the user's go-ahead)**
 
 ```bash
-git add scripts/baselines/classes.py tests/test_classes.py
+git add scripts/common/classes.py tests/test_classes.py
 git commit -m "feat: COCO to AI-TOD-v2 class mapping"
 ```
 
@@ -294,7 +294,7 @@ git commit -m "feat: COCO to AI-TOD-v2 class mapping"
 ### Task 2: Result records
 
 **Files:**
-- Create: `scripts/baselines/predictions.py`
+- Create: `scripts/common/predictions.py`
 - Test: `tests/test_predictions.py`
 
 - [ ] **Step 1: Write the failing test**
@@ -302,7 +302,7 @@ git commit -m "feat: COCO to AI-TOD-v2 class mapping"
 ```python
 import pytest
 
-from baselines.predictions import to_records
+from common.predictions import to_records
 
 
 def test_coco_target_converts_xyxy_to_xywh():
@@ -341,9 +341,9 @@ def test_unknown_target_raises():
 - [ ] **Step 2: Run it to make sure it fails**
 
 Run: `.venv/bin/python -m pytest tests/test_predictions.py`
-Expected: FAIL with `ModuleNotFoundError: No module named 'baselines.predictions'`
+Expected: FAIL with `ModuleNotFoundError: No module named 'common.predictions'`
 
-- [ ] **Step 3: Write `scripts/baselines/predictions.py`**
+- [ ] **Step 3: Write `scripts/common/predictions.py`**
 
 ```python
 """Turn detector output into COCO-format result records.
@@ -393,7 +393,7 @@ Expected: `6 passed`
 - [ ] **Step 5: Commit (after the user's go-ahead)**
 
 ```bash
-git add scripts/baselines/predictions.py tests/test_predictions.py
+git add scripts/common/predictions.py tests/test_predictions.py
 git commit -m "feat: detector output to COCO result records"
 ```
 
@@ -402,7 +402,7 @@ git commit -m "feat: detector output to COCO result records"
 ### Task 3: Heatmap helpers
 
 **Files:**
-- Create: `scripts/baselines/heatmaps.py`
+- Create: `scripts/common/heatmaps.py`
 - Test: `tests/test_heatmaps.py`
 
 - [ ] **Step 1: Write the failing test**
@@ -413,7 +413,7 @@ import os
 
 import numpy as np
 
-from baselines.heatmaps import crop_to_image, peaks_3x3, save_internals
+from common.heatmaps import crop_to_image, peaks_3x3, save_internals
 
 
 def test_crop_removes_centernet_padding():
@@ -475,9 +475,9 @@ def test_save_internals_round_trip(tmp_path):
 - [ ] **Step 2: Run it to make sure it fails**
 
 Run: `.venv/bin/python -m pytest tests/test_heatmaps.py`
-Expected: FAIL with `ModuleNotFoundError: No module named 'baselines.heatmaps'`
+Expected: FAIL with `ModuleNotFoundError: No module named 'common.heatmaps'`
 
-- [ ] **Step 3: Write `scripts/baselines/heatmaps.py`**
+- [ ] **Step 3: Write `scripts/common/heatmaps.py`**
 
 ```python
 """Heatmaps ("internals") of sample images: crop, find peaks, save.
@@ -544,7 +544,7 @@ Expected: `7 passed`
 - [ ] **Step 5: Commit (after the user's go-ahead)**
 
 ```bash
-git add scripts/baselines/heatmaps.py tests/test_heatmaps.py
+git add scripts/common/heatmaps.py tests/test_heatmaps.py
 git commit -m "feat: heatmap cropping, 3x3 peaks and saving"
 ```
 
@@ -553,13 +553,13 @@ git commit -m "feat: heatmap cropping, 3x3 peaks and saving"
 ### Task 4: The fixed image sample
 
 **Files:**
-- Create: `scripts/baselines/sample.py`
+- Create: `scripts/common/sample.py`
 - Test: `tests/test_sample.py`
 
 - [ ] **Step 1: Write the failing test**
 
 ```python
-from baselines.sample import pick_sample
+from common.sample import pick_sample
 
 
 def make(n_images):
@@ -599,9 +599,9 @@ def test_crowd_boxes_do_not_count():
 - [ ] **Step 2: Run it to make sure it fails**
 
 Run: `.venv/bin/python -m pytest tests/test_sample.py`
-Expected: FAIL with `ModuleNotFoundError: No module named 'baselines.sample'`
+Expected: FAIL with `ModuleNotFoundError: No module named 'common.sample'`
 
-- [ ] **Step 3: Write `scripts/baselines/sample.py`**
+- [ ] **Step 3: Write `scripts/common/sample.py`**
 
 ```python
 """Pick the fixed sample of images whose heatmaps are saved.
@@ -611,7 +611,7 @@ A share of the sample (dense_share) is drawn from the densest images (the top
 from all other images. Crowd boxes don't count. Same seed, same sample.
 
 Usage:
-  python3 scripts/baselines/sample.py ann.json --n 50 --seed 0 \
+  python3 scripts/common/sample.py ann.json --n 50 --seed 0 \
       --dense-share 0.5 --out sample.json
 """
 import argparse
@@ -665,7 +665,7 @@ Expected: `4 passed`
 
 ```bash
 mkdir -p outputs/samples
-.venv/bin/python scripts/baselines/sample.py ../datasets/ai-tod-v2/aitodv2_test.json \
+.venv/bin/python scripts/common/sample.py ../datasets/ai-tod-v2/aitodv2_test.json \
     --n 50 --seed 0 --dense-share 0.5 --out outputs/samples/aitod-v2-test.json
 ```
 
@@ -674,7 +674,7 @@ Expected: `50 images -> outputs/samples/aitod-v2-test.json`. The COCO sample is 
 - [ ] **Step 6: Commit (after the user's go-ahead)**
 
 ```bash
-git add scripts/baselines/sample.py tests/test_sample.py
+git add scripts/common/sample.py tests/test_sample.py
 git commit -m "feat: fixed image sample for saved heatmaps"
 ```
 
@@ -683,7 +683,7 @@ git commit -m "feat: fixed image sample for saved heatmaps"
 ### Task 5: Run folders
 
 **Files:**
-- Create: `scripts/baselines/run_record.py`
+- Create: `scripts/common/run_record.py`
 - Test: `tests/test_run_record.py`
 
 - [ ] **Step 1: Write the failing test**
@@ -695,7 +695,7 @@ import os
 
 import pytest
 
-from baselines.run_record import RunRecord, sha256_of
+from common.run_record import RunRecord, sha256_of
 
 
 def test_creates_folder_and_writes_json(tmp_path):
@@ -737,9 +737,9 @@ def test_sha256(tmp_path):
 - [ ] **Step 2: Run it to make sure it fails**
 
 Run: `.venv/bin/python -m pytest tests/test_run_record.py`
-Expected: FAIL with `ModuleNotFoundError: No module named 'baselines.run_record'`
+Expected: FAIL with `ModuleNotFoundError: No module named 'common.run_record'`
 
-- [ ] **Step 3: Write `scripts/baselines/run_record.py`**
+- [ ] **Step 3: Write `scripts/common/run_record.py`**
 
 ```python
 """One folder per run: outputs/<model>/<run>/ with settings, log and results.
@@ -825,7 +825,7 @@ Expected: `4 passed`
 - [ ] **Step 5: Commit (after the user's go-ahead)**
 
 ```bash
-git add scripts/baselines/run_record.py tests/test_run_record.py
+git add scripts/common/run_record.py tests/test_run_record.py
 git commit -m "feat: run folders with settings and progress log"
 ```
 
@@ -834,7 +834,7 @@ git commit -m "feat: run folders with settings and progress log"
 ### Task 6: Scoring
 
 **Files:**
-- Create: `scripts/evaluate.py`
+- Create: `scripts/evaluation/evaluate.py`
 - Test: `tests/test_evaluate.py`
 
 - [ ] **Step 1: Write the failing test**
@@ -894,7 +894,7 @@ def test_aitod_kind(tmp_path):
 Run: `.venv/bin/python -m pytest tests/test_evaluate.py`
 Expected: FAIL with `ModuleNotFoundError: No module named 'evaluate'`
 
-- [ ] **Step 3: Write `scripts/evaluate.py`**
+- [ ] **Step 3: Write `scripts/evaluation/evaluate.py`**
 
 ```python
 """Score a predictions.json against a COCO-format annotation file.
@@ -904,7 +904,7 @@ kind "coco" uses pycocotools; kind "aitod" uses cocoapi-aitod
 small, medium) and is what published AI-TOD-v2 results use.
 
 Usage:
-  python3 scripts/evaluate.py --ann ann.json --pred predictions.json \
+  python3 scripts/evaluation/evaluate.py --ann ann.json --pred predictions.json \
       --kind aitod --out scores.json
 """
 import argparse
@@ -965,7 +965,7 @@ Expected: `2 passed, 1 skipped` on the Mac (aitodpycocotools is installed only o
 - [ ] **Step 5: Commit (after the user's go-ahead)**
 
 ```bash
-git add scripts/evaluate.py tests/test_evaluate.py
+git add scripts/evaluation/evaluate.py tests/test_evaluate.py
 git commit -m "feat: scoring with pycocotools and cocoapi-aitod"
 ```
 
@@ -974,7 +974,7 @@ git commit -m "feat: scoring with pycocotools and cocoapi-aitod"
 ### Task 7: MMDetection config adapters
 
 **Files:**
-- Create: `scripts/baselines/mmdet_cfg.py`
+- Create: `scripts/common/mmdet_cfg.py`
 - Test: `tests/test_mmdet_cfg.py`
 
 - [ ] **Step 1: Write the failing test**
@@ -982,7 +982,7 @@ git commit -m "feat: scoring with pycocotools and cocoapi-aitod"
 ```python
 import pytest
 
-from baselines.mmdet_cfg import adapt_test_pipeline, set_max_detections
+from common.mmdet_cfg import adapt_test_pipeline, set_max_detections
 
 CORNERNET_PIPELINE = [
     {"type": "LoadImageFromFile"},
@@ -1047,9 +1047,9 @@ def test_update_limits():
 - [ ] **Step 2: Run it to make sure it fails**
 
 Run: `.venv/bin/python -m pytest tests/test_mmdet_cfg.py`
-Expected: FAIL with `ModuleNotFoundError: No module named 'baselines.mmdet_cfg'`
+Expected: FAIL with `ModuleNotFoundError: No module named 'common.mmdet_cfg'`
 
-- [ ] **Step 3: Write `scripts/baselines/mmdet_cfg.py`**
+- [ ] **Step 3: Write `scripts/common/mmdet_cfg.py`**
 
 ```python
 """Adapt an MMDetection 3.x test config for our runs.
@@ -1113,7 +1113,7 @@ Expected: `7 passed`
 - [ ] **Step 5: Commit (after the user's go-ahead)**
 
 ```bash
-git add scripts/baselines/mmdet_cfg.py tests/test_mmdet_cfg.py
+git add scripts/common/mmdet_cfg.py tests/test_mmdet_cfg.py
 git commit -m "feat: MMDetection test-config adapters"
 ```
 
@@ -1196,7 +1196,7 @@ Expected: FAIL with `FileNotFoundError` for `centernet_dcn_v2.py`
 """Drop-in replacement for CenterNet's DCNv2 module, on torchvision.
 
 Copy over src/lib/models/networks/DCNv2/dcn_v2.py in the official CenterNet
-checkout (scripts/setup_pod.sh does it). Same class names, arguments and
+checkout (scripts/pod/setup_pod.sh does it). Same class names, arguments and
 parameter names as the original (weight, bias, conv_offset_mask), so the
 published checkpoints load unchanged. The computation is modulated deformable
 convolution (DCNv2) by torchvision.ops.deform_conv2d, which takes offsets as
@@ -1290,14 +1290,14 @@ git commit -m "feat: torchvision DCN for the official CenterNet code"
 ### Task 9: CenterNet runner
 
 **Files:**
-- Create: `scripts/run_centernet.py`
+- Create: `scripts/inference/run_centernet.py`
 
 This runs only on the pod (it needs CUDA and the CenterNet checkout); it is
 checked by the smoke test in Task 13 and the COCO reproduction in Task 14.
 It repeats what `CtdetDetector.run()` does, step by step, so it can keep the
 heatmap of sample images and raise the hard-coded limit of 100 detections.
 
-- [ ] **Step 1: Write `scripts/run_centernet.py`**
+- [ ] **Step 1: Write `scripts/inference/run_centernet.py`**
 
 ```python
 """Run the official CenterNet (ctdet) on a COCO-format dataset.
@@ -1315,7 +1315,7 @@ Writes outputs/<model>/<run>/: settings.json, predictions.json, run.log and,
 for the images in --sample, internals/<image_id>.npz and PNGs.
 
 Usage (on the pod, env-modern):
-  python scripts/run_centernet.py --centernet /workspace/code/CenterNet \
+  python scripts/inference/run_centernet.py --centernet /workspace/code/CenterNet \
       --model centernet-dla34 --arch dla_34 \
       --weights /workspace/checkpoints/centernet-dla34/ctdet_coco_dla_2x.pth \
       --ann /workspace/data/coco/annotations/instances_val2017.json \
@@ -1332,10 +1332,10 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-from baselines.classes import AITOD_MAPPED_COCO_INDICES, COCO_IDS, coco_index  # noqa: E402
-from baselines.heatmaps import crop_to_image, peaks_3x3, save_internals  # noqa: E402
-from baselines.predictions import to_records  # noqa: E402
-from baselines.run_record import RunRecord, git_state, sha256_of  # noqa: E402
+from common.classes import AITOD_MAPPED_COCO_INDICES, COCO_IDS, coco_index  # noqa: E402
+from common.heatmaps import crop_to_image, peaks_3x3, save_internals  # noqa: E402
+from common.predictions import to_records  # noqa: E402
+from common.run_record import RunRecord, git_state, sha256_of  # noqa: E402
 
 
 def build_detector(centernet_root, arch, weights, K, scale, flip):
@@ -1366,7 +1366,7 @@ def main():
     p.add_argument("--flip", action="store_true")
     p.add_argument("--run", required=True)
     p.add_argument("--outputs", required=True)
-    p.add_argument("--sample", help="JSON from scripts/baselines/sample.py")
+    p.add_argument("--sample", help="JSON from scripts/common/sample.py")
     p.add_argument("--min-peak", type=float, default=0.01)
     p.add_argument("--limit", type=int, help="only the first N images (smoke tests)")
     p.add_argument("--overwrite", action="store_true")
@@ -1456,13 +1456,13 @@ if __name__ == "__main__":
 
 - [ ] **Step 2: Check it parses on the Mac**
 
-Run: `.venv/bin/python scripts/run_centernet.py --help`
+Run: `.venv/bin/python scripts/inference/run_centernet.py --help`
 Expected: the usage text, exit code 0 (heavy imports happen after argument parsing).
 
 - [ ] **Step 3: Commit (after the user's go-ahead)**
 
 ```bash
-git add scripts/run_centernet.py
+git add scripts/inference/run_centernet.py
 git commit -m "feat: runner for the official CenterNet code"
 ```
 
@@ -1471,9 +1471,9 @@ git commit -m "feat: runner for the official CenterNet code"
 ### Task 10: MMDetection runner
 
 **Files:**
-- Create: `scripts/run_mmdet.py`
+- Create: `scripts/inference/run_mmdet.py`
 
-- [ ] **Step 1: Write `scripts/run_mmdet.py`**
+- [ ] **Step 1: Write `scripts/inference/run_mmdet.py`**
 
 ```python
 """Run an MMDetection 3.x detector on a COCO-format dataset.
@@ -1493,7 +1493,7 @@ Flip testing (CornerNet's published 41.2 AP) is done with MMDetection's own
 tools/test.py --tta, see docs/baseline-runs.md.
 
 Usage (on the pod, env-modern):
-  python scripts/run_mmdet.py --family cornernet --model cornernet-hourglass104 \
+  python scripts/inference/run_mmdet.py --family cornernet --model cornernet-hourglass104 \
       --config /workspace/code/mmdetection/configs/cornernet/cornernet_hourglass104_8xb6-210e-mstest_coco.py \
       --weights /workspace/checkpoints/cornernet-hourglass104/<file>.pth \
       --ann ... --images ... --target aitod --scale 1 --K 1500 \
@@ -1508,11 +1508,11 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-from baselines.classes import AITOD_MAPPED_COCO_INDICES, COCO_IDS, coco_index  # noqa: E402
-from baselines.heatmaps import crop_to_image, peaks_3x3, save_internals  # noqa: E402
-from baselines.mmdet_cfg import adapt_test_pipeline, set_max_detections  # noqa: E402
-from baselines.predictions import to_records  # noqa: E402
-from baselines.run_record import RunRecord, git_state, sha256_of  # noqa: E402
+from common.classes import AITOD_MAPPED_COCO_INDICES, COCO_IDS, coco_index  # noqa: E402
+from common.heatmaps import crop_to_image, peaks_3x3, save_internals  # noqa: E402
+from common.mmdet_cfg import adapt_test_pipeline, set_max_detections  # noqa: E402
+from common.predictions import to_records  # noqa: E402
+from common.run_record import RunRecord, git_state, sha256_of  # noqa: E402
 
 FAMILIES = ("cornernet", "centernet_update")
 
@@ -1638,13 +1638,13 @@ if __name__ == "__main__":
 
 - [ ] **Step 2: Check it parses on the Mac**
 
-Run: `.venv/bin/python scripts/run_mmdet.py --help`
+Run: `.venv/bin/python scripts/inference/run_mmdet.py --help`
 Expected: the usage text, exit code 0.
 
 - [ ] **Step 3: Commit (after the user's go-ahead)**
 
 ```bash
-git add scripts/run_mmdet.py
+git add scripts/inference/run_mmdet.py
 git commit -m "feat: runner for MMDetection 3.x detectors"
 ```
 
@@ -1653,7 +1653,7 @@ git commit -m "feat: runner for MMDetection 3.x detectors"
 ### Task 11: Pod setup script
 
 **Files:**
-- Create: `requirements-pod.txt`, `scripts/setup_pod.sh`
+- Create: `requirements-pod.txt`, `scripts/pod/setup_pod.sh`
 
 - [ ] **Step 1: Write `requirements-pod.txt`** (torch and MMCV are installed by the script from their own indexes)
 
@@ -1671,14 +1671,14 @@ mmengine==0.10.4
 mmdet==3.3.0
 ```
 
-- [ ] **Step 2: Write `scripts/setup_pod.sh`**
+- [ ] **Step 2: Write `scripts/pod/setup_pod.sh`**
 
 ```bash
 #!/usr/bin/env bash
 # Build env-modern and the CenterNet checkout on a RunPod pod.
 # Everything lives on the network volume at /workspace, so a new pod
 # only needs `source /workspace/envs/env-modern/bin/activate`.
-# Usage: bash scripts/setup_pod.sh   (from /workspace/code/tiny-object-detection)
+# Usage: bash scripts/pod/setup_pod.sh   (from /workspace/code/tiny-object-detection)
 set -euo pipefail
 
 WS=/workspace
@@ -1721,13 +1721,13 @@ cd "$REPO" && python -m pytest
 
 - [ ] **Step 3: Lint it on the Mac**
 
-Run: `bash -n scripts/setup_pod.sh && echo ok`
+Run: `bash -n scripts/pod/setup_pod.sh && echo ok`
 Expected: `ok`
 
 - [ ] **Step 4: Commit (after the user's go-ahead)**
 
 ```bash
-git add requirements-pod.txt scripts/setup_pod.sh
+git add requirements-pod.txt scripts/pod/setup_pod.sh
 git commit -m "feat: pod setup for the modern environment"
 ```
 
@@ -1751,7 +1751,7 @@ git push -u origin feat/baseline-runs
 
 ```bash
 git clone --branch feat/baseline-runs https://github.com/Ikkjo/tiny-object-detection.git /workspace/code/tiny-object-detection
-sh -c "nohup bash /workspace/code/tiny-object-detection/scripts/setup_pod.sh > /workspace/setup.log 2>&1 &"
+sh -c "nohup bash /workspace/code/tiny-object-detection/scripts/pod/setup_pod.sh > /workspace/setup.log 2>&1 &"
 tail -n 30 /workspace/setup.log
 ```
 
@@ -1783,8 +1783,8 @@ Expected: `14018 images, 0 missing []`. If files are missing, stop and report wh
 ```bash
 cd /workspace/code/tiny-object-detection && source /workspace/envs/env-modern/bin/activate
 mkdir -p /workspace/outputs/samples
-python scripts/baselines/sample.py /workspace/data/coco/annotations/instances_val2017.json --n 50 --seed 0 --dense-share 0 --out /workspace/outputs/samples/coco-val.json
-python scripts/baselines/sample.py /workspace/data/ai-tod-v2/annotations/aitodv2_test.json --n 50 --seed 0 --dense-share 0.5 --out /workspace/outputs/samples/aitod-v2-test.json
+python scripts/common/sample.py /workspace/data/coco/annotations/instances_val2017.json --n 50 --seed 0 --dense-share 0 --out /workspace/outputs/samples/coco-val.json
+python scripts/common/sample.py /workspace/data/ai-tod-v2/annotations/aitodv2_test.json --n 50 --seed 0 --dense-share 0.5 --out /workspace/outputs/samples/aitod-v2-test.json
 ```
 
 Expected: `50 images -> ...` twice. The AI-TOD sample must equal the one made on the Mac in Task 4 (same seed): compare the `image_ids` lists.
@@ -1801,18 +1801,18 @@ for spec in "centernet-resdcn18 resdcn_18 ctdet_coco_resdcn18.pth" \
             "centernet-dla34 dla_34 ctdet_coco_dla_2x.pth" \
             "centernet-hourglass104 hourglass ctdet_coco_hg.pth"; do
   set -- $spec
-  python scripts/run_centernet.py --centernet /workspace/code/CenterNet --model $1 --arch $2 \
+  python scripts/inference/run_centernet.py --centernet /workspace/code/CenterNet --model $1 --arch $2 \
     --weights /workspace/checkpoints/$1/$3 \
     --ann /workspace/data/coco/annotations/instances_val2017.json \
     --images /workspace/data/coco/val2017 --target coco --K 100 \
     --run smoke-coco --outputs /workspace/outputs --limit 20 --overwrite
 done
-python scripts/run_mmdet.py --family cornernet --model cornernet-hourglass104 \
+python scripts/inference/run_mmdet.py --family cornernet --model cornernet-hourglass104 \
   --config /workspace/code/mmdetection/configs/cornernet/cornernet_hourglass104_8xb6-210e-mstest_coco.py \
   --weights /workspace/checkpoints/cornernet-hourglass104/cornernet_hourglass104_mstest_8x6_210e_coco_20200825_150618-79b44c30.pth \
   --ann /workspace/data/coco/annotations/instances_val2017.json --images /workspace/data/coco/val2017 \
   --target coco --K 100 --run smoke-coco --outputs /workspace/outputs --limit 20 --overwrite
-python scripts/run_mmdet.py --family centernet_update --model centernet-update-r50-fpn \
+python scripts/inference/run_mmdet.py --family centernet_update --model centernet-update-r50-fpn \
   --config /workspace/code/mmdetection/configs/centernet/centernet-update_r50-caffe_fpn_ms-1x_coco.py \
   --weights /workspace/checkpoints/centernet-update-r50-fpn/centernet-update_r50-caffe_fpn_ms-1x_coco_20230512_203845-8306baf2.pth \
   --ann /workspace/data/coco/annotations/instances_val2017.json --images /workspace/data/coco/val2017 \
@@ -1829,7 +1829,7 @@ ids = {i['id'] for i in d['images'][:20]}
 d['images'] = d['images'][:20]; d['annotations'] = [a for a in d['annotations'] if a['image_id'] in ids]
 json.dump(d, open('/workspace/data/coco/annotations/val2017_first20.json', 'w'))"
 for m in centernet-resdcn18 centernet-resdcn101 centernet-dla34 centernet-hourglass104 cornernet-hourglass104 centernet-update-r50-fpn; do
-  python scripts/evaluate.py --ann /workspace/data/coco/annotations/val2017_first20.json \
+  python scripts/evaluation/evaluate.py --ann /workspace/data/coco/annotations/val2017_first20.json \
     --pred /workspace/outputs/$m/smoke-coco/predictions.json --kind coco \
     --out /workspace/outputs/$m/smoke-coco/scores.json | head -1
 done
@@ -1841,11 +1841,11 @@ Expected: AP clearly above 0 for every model (roughly near the published AP; 20 
 
 ```bash
 for s in 1 2; do
-  python scripts/run_centernet.py --centernet /workspace/code/CenterNet --model centernet-dla34 --arch dla_34 \
+  python scripts/inference/run_centernet.py --centernet /workspace/code/CenterNet --model centernet-dla34 --arch dla_34 \
     --weights /workspace/checkpoints/centernet-dla34/ctdet_coco_dla_2x.pth \
     --ann /workspace/data/ai-tod-v2/annotations/aitodv2_test.json --images /workspace/data/ai-tod-v2/images/test \
     --target aitod --K 1500 --scale $s --run smoke-aitod-${s}x --outputs /workspace/outputs --limit 50 --overwrite
-  python scripts/run_mmdet.py --family cornernet --model cornernet-hourglass104 \
+  python scripts/inference/run_mmdet.py --family cornernet --model cornernet-hourglass104 \
     --config /workspace/code/mmdetection/configs/cornernet/cornernet_hourglass104_8xb6-210e-mstest_coco.py \
     --weights /workspace/checkpoints/cornernet-hourglass104/cornernet_hourglass104_mstest_8x6_210e_coco_20200825_150618-79b44c30.pth \
     --ann /workspace/data/ai-tod-v2/annotations/aitodv2_test.json --images /workspace/data/ai-tod-v2/images/test \
@@ -1875,7 +1875,7 @@ Expected: at both scales, `max x2` ≤ 800 (boxes in original 800-px pixels). A 
 
 ```bash
 for m in centernet-resdcn18 centernet-resdcn101 centernet-dla34 centernet-hourglass104 cornernet-hourglass104 centernet-update-r50-fpn; do
-  python scripts/evaluate.py --ann /workspace/data/coco/annotations/instances_val2017.json \
+  python scripts/evaluation/evaluate.py --ann /workspace/data/coco/annotations/instances_val2017.json \
     --pred /workspace/outputs/$m/coco-val/predictions.json --kind coco \
     --out /workspace/outputs/$m/coco-val/scores.json | head -1
 done
@@ -1912,7 +1912,7 @@ Expected: `bbox_mAP: 0.412` (±0.004). The config defines `tta_model` and
 ```bash
 for m in centernet-resdcn18 centernet-resdcn101 centernet-dla34 centernet-hourglass104 cornernet-hourglass104 centernet-update-r50-fpn; do
   for r in aitod-test-1x-k1500 aitod-test-2x-k1500; do
-    python scripts/evaluate.py --ann /workspace/data/ai-tod-v2/annotations/aitodv2_test.json \
+    python scripts/evaluation/evaluate.py --ann /workspace/data/ai-tod-v2/annotations/aitodv2_test.json \
       --pred /workspace/outputs/$m/$r/predictions.json --kind aitod \
       --out /workspace/outputs/$m/$r/scores.json | head -3
   done
@@ -1930,9 +1930,9 @@ done
 ### Task 16: FiftyOne viewer
 
 **Files:**
-- Create: `scripts/fiftyone_view.py`
+- Create: `scripts/evaluation/fiftyone_view.py`
 
-- [ ] **Step 1: Write `scripts/fiftyone_view.py`**
+- [ ] **Step 1: Write `scripts/evaluation/fiftyone_view.py`**
 
 ```python
 """Browse baseline runs in FiftyOne (on the Mac).
@@ -1945,7 +1945,7 @@ fields and their peaks as keypoints. Then opens the FiftyOne app.
 FiftyOne's numbers are for browsing; reported numbers come from scores.json.
 
 Usage:
-  .venv/bin/python scripts/fiftyone_view.py --name aitod-v2-test \
+  .venv/bin/python scripts/evaluation/fiftyone_view.py --name aitod-v2-test \
       --ann ../datasets/ai-tod-v2/aitodv2_test.json --images <test image folder> \
       outputs/centernet-dla34/aitod-test-1x-k1500 outputs/cornernet-hourglass104/aitod-test-1x-k1500
   add --rebuild to start the dataset again.
@@ -2037,7 +2037,7 @@ Expected: the app opens; each sample shows `gt` and one field per run, boxes col
 - [ ] **Step 4: Commit (after the user's go-ahead)**
 
 ```bash
-git add scripts/fiftyone_view.py
+git add scripts/evaluation/fiftyone_view.py
 git commit -m "feat: FiftyOne viewer for baseline runs"
 ```
 
@@ -2057,7 +2057,7 @@ git commit -m "feat: FiftyOne viewer for baseline runs"
 - Create: `docs/baseline-runs.md`, `models/cornernet-hourglass104/{README,about,results}.md`, `models/centernet-resdcn18/{README,about,results}.md`, `models/centernet-resdcn101/{README,about,results}.md`
 - Modify: `models/centernet-dla34/README.md`, `models/centernet-hourglass104/README.md`, `models/centernet-update-r50-fpn/README.md`, each model's `results.md`, `models/README.md`, `CLAUDE.md` (hardware line: A40, if the user agrees)
 
-- [ ] **Step 1: `docs/baseline-runs.md`** with: pod setup (Tasks 11–12 commands), data layout, the class mapping (link to `scripts/baselines/classes.py`), the run list with exact commands, the CornerNet `--tta` command, how to open runs in FiftyOne, and one summary table (COCO: published vs ours; AI-TOD-v2: AP, AP50, AP_vt, AP_t, AP_s, AP_m at 1× and 2×), every number linked to its `scores.json` run name.
+- [ ] **Step 1: `docs/baseline-runs.md`** with: pod setup (Tasks 11–12 commands), data layout, the class mapping (link to `scripts/common/classes.py`), the run list with exact commands, the CornerNet `--tta` command, how to open runs in FiftyOne, and one summary table (COCO: published vs ours; AI-TOD-v2: AP, AP50, AP_vt, AP_t, AP_s, AP_m at 1× and 2×), every number linked to its `scores.json` run name.
 - [ ] **Step 2:** One row per run in each model's `results.md`. Each model README gets the run commands and, for CenterNet, the DCN patch (link to `scripts/patches/centernet_dcn_v2.py`). Every command comes from this plan or the model's own docs, with a link, as `models/README.md` requires.
 - [ ] **Step 3: Commit (after the user's go-ahead)**
 

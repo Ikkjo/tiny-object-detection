@@ -1,6 +1,6 @@
 import pytest
 
-from baselines.mmdet_cfg import adapt_test_pipeline, set_max_detections
+from common.mmdet_cfg import adapt_test_pipeline, set_max_detections
 
 CORNERNET_PIPELINE = [
     {"type": "LoadImageFromFile"},

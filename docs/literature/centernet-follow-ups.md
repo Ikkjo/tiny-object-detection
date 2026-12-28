@@ -200,7 +200,7 @@ Each gap is a possible problem for us; G1–G4 and G6 are explained in more
 detail in [centernet-tiny-object-problems.md](centernet-tiny-object-problems.md).
 "Our numbers" are from our own
 measurements in [aerial-dataset.md](../datasets/aerial-dataset.md) and
-[`detection_cap_stats.py`](../../scripts/detection_cap_stats.py).
+[`detection_cap_stats.py`](../../scripts/data_stats/detection_cap_stats.py).
 
 | # | Gap | Why it matters for tiny objects | Done so far | Fits one GPU? |
 |---|---|---|---|---|
@@ -225,17 +225,21 @@ whether released weights let us run them as they are. Checked on 19 December
 
 | Method | How it uses points | Released weights | Can we run it on AI-TOD-v2 test? | Source |
 |---|---|---|---|---|
-| TTFNet-GA (DarkNet-53) | CenterNet-family detector (TTFNet) with Gaussian assignment | Yes, trained on AI-TOD: 21.8 AP, 10.3 AP_vt | Yes. **TBD**: whether it was trained on AI-TOD v1 or v2. Both versions have the same images and, judging by the AI-TOD-v2 paper's per-split counts, the same train/test split, so there is no overlap either way; only the labels differ | [C16], [C24], [S4 in aerial-dataset.md](../datasets/aerial-dataset.md) |
+| TTFNet-GA (DarkNet-53) | CenterNet-family detector (TTFNet) with Gaussian assignment | Yes, trained on AI-TOD: 21.8 AP, 10.3 AP_vt | Yes. Trained on AI-TOD **v1** train, and its published numbers are on the v1 **val** split: the training logs shipped with the weights evaluate on `instances_val2017.json` (2,804 images) and date from early 2022, before AI-TOD-v2 (found 22 December 2026; [baseline-runs-design.md](../specs/baseline-runs-design.md#group-b-trained-on-ai-tod)). Both versions have the same images and the same train/test split, so there is no overlap with test; only the labels differ | [C16], [C24], [S4 in aerial-dataset.md](../datasets/aerial-dataset.md) |
 | TTFNet-MiTB1-GA | The same with a transformer backbone (MiT-B1) | Yes, AI-TOD: 24.2 AP, 10.4 AP_vt | Yes, same caveat. Also a CNN vs transformer comparison under the point formulation | [C16], [C24] |
-| RFLA (Faster R-CNN or FCOS) | Gaussian receptive field matched to the box Gaussian | A "pretrained models" link; which models it holds is **TBD** | Yes, if the AI-TOD-v2 models are in it | [C25] |
+| RFLA (Faster R-CNN or FCOS) | Gaussian receptive field matched to the box Gaussian | A "pretrained models" OneDrive link, dead: issues [#37](https://github.com/Chasel-Tsui/mmdet-rfla/issues/37), [#73](https://github.com/Chasel-Tsui/mmdet-rfla/issues/73), [#75](https://github.com/Chasel-Tsui/mmdet-rfla/issues/75), [#76](https://github.com/Chasel-Tsui/mmdet-rfla/issues/76) | No (checked 22 December 2026) | [C25] |
 | Point Teacher | Trained from point labels only | Configs for AI-TOD-v2; whether weights are released is **TBD** | Only if weights exist | [C26] |
-| YOLC | CenterNet with a full-resolution heatmap and heatmap-guided crops | Yes, trained on VisDrone | On VisDrone val as published. **Not on AI-TOD-v2 test:** 1,314 of its images (9.4%) are cut from VisDrone train and val images (measured, [`aitod_source_overlap.py`](../../scripts/aitod_source_overlap.py)), so YOLC has seen those scenes in training | [C5] |
+| YOLC | CenterNet with a full-resolution heatmap and heatmap-guided crops | Yes, trained on VisDrone | On VisDrone val as published. **Not on AI-TOD-v2 test:** 1,314 of its images (9.4%) are cut from VisDrone train and val images (measured, [`aitod_source_overlap.py`](../../scripts/data_stats/aitod_source_overlap.py)), so YOLC has seen those scenes in training | [C5] |
 | DSFNet, HiEUM | CenterNet-style heads for satellite video | Yes, on their satellite-video data (RsCarData) | No: they take several video frames as input. Only on their own data | [C27], [C28] |
 | HANet, M-CenterNet, L-CenterNet, YOLD, CKDNet | Centre or corner keypoints for tiny objects | No code or weights found | No | [C4]–[C7] |
 
-For comparison, DQ-DETR (not point-based) releases weights trained on
-AI-TOD-v2 and reports 30.2 AP [C29]. It is the strongest published model we
-could run as it is.
+For comparison, two DETR-style detectors (not point-based) release weights
+trained on AI-TOD-v2: DQ-DETR, 30.2 AP [C29], and Dome-DETR-L, 34.6 AP in
+its paper and 34.7 in its README
+([paper](https://arxiv.org/abs/2505.05741),
+[code](https://github.com/RicePasteM/Dome-DETR)). Dome-DETR-L is the
+strongest published model we could run as it is; we reproduced its 34.7 AP
+(22 December 2026).
 
 **Overlap with the source datasets.** AI-TOD-v2 images are cut from DOTA,
 xView, VisDrone, Airbus-Ship and DIOR. Any model trained on one of those

@@ -190,7 +190,9 @@ AI-TOD "tiny" is under 16×16 px. Always state which definition a number uses.
   a model's `README.md` comes from that model's own docs, with a link, and
   untried steps are marked. Weights go in `checkpoints/<model folder>/` and
   raw outputs in `outputs/<model folder>/`, never in `models/`.
-- **Scripts** (data analysis, evaluation helpers) go in `scripts/`, each with a
+- **Scripts** go in `scripts/`, in the subfolder for their job (`data_stats/`,
+  `inference/`, `evaluation/`, `common/`, `pod/`, `patches/`; see
+  `scripts/README.md`, and add new scripts to its tables), each with a
   docstring saying what it does and how to run it. Any number in the notes that
   we computed ourselves should come from a script in the repo, so it can be
   reproduced.

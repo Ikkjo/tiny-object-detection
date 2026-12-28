@@ -11,7 +11,7 @@ with ONNX Runtime and quantisation.
 Every claim has a source in [section 7](#7-sources). **TBD** means we haven't
 checked it, and *(est.)* means we worked it out ourselves. "Measured" means
 computed from the AI-TOD-v2 annotation files with
-[`scripts/centernet_target_geometry.py`](../../scripts/centernet_target_geometry.py)
+[`scripts/data_stats/centernet_target_geometry.py`](../../scripts/data_stats/centernet_target_geometry.py)
 [P1] or the scripts behind [aerial-dataset.md](../datasets/aerial-dataset.md)
 [P2]. Object size is the box size √(w·h) in pixels. "Native" means the
 original 800×800 AI-TOD-v2 image; "CenterNet default" means the image resized
@@ -415,8 +415,8 @@ Steps 2 and 3 cost almost nothing and can decide between the directions.
 
 ## 7. Sources
 
-- [P1] Our measurement: [`scripts/centernet_target_geometry.py`](../../scripts/centernet_target_geometry.py) on the AI-TOD-v2 trainval and test annotation files (files and their provenance are kept outside the repo, see [aerial-dataset.md](../datasets/aerial-dataset.md)). Trainval and test agree to within 1 point; test values are quoted. Its native stride-4 figures match the 67.2% radius-0 and 0.4% same-cell shares of `aerial_size_stats.py`
-- [P2] [aerial-dataset.md](../datasets/aerial-dataset.md), section 2.1, measured with `scripts/aerial_size_stats.py` and `scripts/detection_cap_stats.py`
+- [P1] Our measurement: [`scripts/data_stats/centernet_target_geometry.py`](../../scripts/data_stats/centernet_target_geometry.py) on the AI-TOD-v2 trainval and test annotation files (files and their provenance are kept outside the repo, see [aerial-dataset.md](../datasets/aerial-dataset.md)). Trainval and test agree to within 1 point; test values are quoted. Its native stride-4 figures match the 67.2% radius-0 and 0.4% same-cell shares of `aerial_size_stats.py`
+- [P2] [aerial-dataset.md](../datasets/aerial-dataset.md), section 2.1, measured with `scripts/data_stats/aerial_size_stats.py` and `scripts/data_stats/detection_cap_stats.py`
 - [P3] [reference-benchmark.md](../datasets/reference-benchmark.md), section on MS COCO 2017
 - [P4] CenterNet official code: target generation and input resizing (`src/lib/datasets/sample/ctdet.py`), Gaussian radius (`src/lib/utils/image.py`), decoding (`src/lib/models/decode.py`), defaults (`src/lib/opts.py`), DLA-34 with deformable convolutions (`src/lib/models/networks/pose_dla_dcn.py`) — <https://github.com/xingyizhou/CenterNet/tree/master/src/lib>
 - [P5] Zhou et al., *Objects as Points* — <https://arxiv.org/abs/1904.07850>; object and detection limits in [centernet-backbones-and-anchor-free.md](../models/centernet-backbones-and-anchor-free.md) [M5]

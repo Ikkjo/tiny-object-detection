@@ -66,7 +66,7 @@ write an AI-TOD-v2 dataset config, save the predictions as COCO JSON and score
 them with [cocoapi-aitod](https://github.com/jwwangchn/cocoapi-aitod). The
 config keeps 100 detections per image (`model.test_cfg.max_per_img`); raise it
 to 1,500 for AI-TOD-v2, where a cap of 100 puts 26% of test objects out of
-reach ([`scripts/detection_cap_stats.py`](../../scripts/detection_cap_stats.py)).
+reach ([`scripts/data_stats/detection_cap_stats.py`](../../scripts/data_stats/detection_cap_stats.py)).
 
 ## 3. Weights
 

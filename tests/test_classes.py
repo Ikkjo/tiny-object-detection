@@ -1,4 +1,4 @@
-from baselines.classes import (AITOD_MAPPED_COCO_INDICES, COCO_IDS, aitod_id,
+from common.classes import (AITOD_MAPPED_COCO_INDICES, COCO_IDS, aitod_id,
                                coco_id, coco_index)
 
 

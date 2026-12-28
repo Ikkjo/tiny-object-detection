@@ -5,7 +5,7 @@ A share of the sample (dense_share) is drawn from the densest images (the top
 from all other images. Crowd boxes don't count. Same seed, same sample.
 
 Usage:
-  python3 scripts/baselines/sample.py ann.json --n 50 --seed 0 \
+  python3 scripts/common/sample.py ann.json --n 50 --seed 0 \
       --dense-share 0.5 --out sample.json
 """
 import argparse

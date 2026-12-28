@@ -31,7 +31,7 @@ docs/literature/centernet-tiny-object-problems.md:
 (input_res 512, ignoring the random 0.6-1.4 training rescale).
 
 Usage:
-  python3 -I scripts/centernet_target_geometry.py [ann.json ...]
+  python3 -I scripts/data_stats/centernet_target_geometry.py [ann.json ...]
       [--strides 1 2 4] [--scales 1.0 fit512] [--input 800 800] [--classes 8]
       [--json out.json]
 """

@@ -4,7 +4,7 @@ import os
 
 import pytest
 
-from baselines.run_record import RunRecord, sha256_of
+from common.run_record import RunRecord, sha256_of
 
 
 def test_creates_folder_and_writes_json(tmp_path):

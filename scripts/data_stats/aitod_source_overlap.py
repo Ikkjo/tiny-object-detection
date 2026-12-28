@@ -10,7 +10,7 @@ It also counts file-name prefixes, which hint at the other sources ("P" for
 DOTA).
 
 Usage:
-  python3 -I scripts/aitod_source_overlap.py AITODV2_DIR VISDRONE_DIR
+  python3 -I scripts/data_stats/aitod_source_overlap.py AITODV2_DIR VISDRONE_DIR
     AITODV2_DIR  folder with aitodv2_trainval.json and aitodv2_test.json
     VISDRONE_DIR folder with train/, val/ and test-dev/ VisDrone label .txt files
 """

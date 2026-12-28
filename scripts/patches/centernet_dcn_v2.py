@@ -1,7 +1,7 @@
 """Drop-in replacement for CenterNet's DCNv2 module, on torchvision.
 
 Copy over src/lib/models/networks/DCNv2/dcn_v2.py in the official CenterNet
-checkout (scripts/setup_pod.sh does it). Same class names, arguments and
+checkout (scripts/pod/setup_pod.sh does it). Same class names, arguments and
 parameter names as the original (weight, bias, conv_offset_mask), so the
 published checkpoints load unchanged. The computation is modulated deformable
 convolution (DCNv2) by torchvision.ops.deform_conv2d, which takes offsets as

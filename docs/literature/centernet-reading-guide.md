@@ -14,7 +14,7 @@ It goes through the method part by part. For each part:
 Section numbers follow the arXiv version [R1]. Every claim has a source in
 [section 9](#9-sources); **TBD** means we haven't checked it, *(est.)* means
 our own reasoning or calculation. AI-TOD-v2 figures marked "measured" come
-from [`centernet_target_geometry.py`](../../scripts/centernet_target_geometry.py)
+from [`centernet_target_geometry.py`](../../scripts/data_stats/centernet_target_geometry.py)
 (details in [centernet-tiny-object-problems.md](centernet-tiny-object-problems.md)).
 
 ## Which parts were changed most
@@ -294,6 +294,7 @@ number from [mmdet-rfla](https://github.com/Chasel-Tsui/mmdet-rfla) and
 | Assignment rule on DetectoRS | DetectoRS + NWD-RKA / + RFLA | 24.7 / 25.7 | **TBD** / 9.2 |
 | DETR-style | DINO (re-implemented by DQ-DETR) | 25.9 | 12.7 |
 | DETR-style, tiny-object | DQ-DETR | 30.2 (paper); 30.5 (its README) | 15.2 (README) |
+| DETR-style, tiny-object | Dome-DETR-L ([paper](https://arxiv.org/abs/2505.05741), Table 1; [README](https://github.com/RicePasteM/Dome-DETR)) | 34.6 (paper); 34.7 (README) | 19.0 (paper) |
 | One-stage, recent | YOLOv11-M (in ScaleBridge-Det's table) | 30.5 | **TBD** |
 | Very large model | ScaleBridge-Det (2–3 B parameters) | 35.7 | **TBD** |
 | Point-based (CenterNet family) | none published on AI-TOD-v2 | — | — |
@@ -301,7 +302,9 @@ number from [mmdet-rfla](https://github.com/Chasel-Tsui/mmdet-rfla) and
 On AI-TOD **v1** (other labels, not comparable with the table above):
 M-CenterNet 14.5 AP; HANet 22.1; TTFNet-GA 21.8 and TTFNet-MiTB1-GA 24.2,
 against 24.8 for the best multi-stage detector in GA's comparison [R5], [R18],
-[R6]. Which AI-TOD version the GA models used is **TBD**.
+[R6]. The GA models were trained on v1 train and their numbers are on v1
+**val** (training logs shipped with the weights; see
+[baseline-runs-design.md](../specs/baseline-runs-design.md#group-b-trained-on-ai-tod)).
 
 What this shows:
 - Assignment rules roughly double a plain detector's AP on AI-TOD-v2

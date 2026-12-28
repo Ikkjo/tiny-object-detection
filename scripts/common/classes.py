@@ -17,6 +17,8 @@ COCO_IDS = (
     85, 86, 87, 88, 89, 90,
 )
 
+AITOD_IDS = (0, 1, 2, 3, 4, 5, 6, 7)
+
 # COCO category id -> AI-TOD-v2 category id
 COCO_TO_AITOD = {
     1: 6,  # person -> person

@@ -101,7 +101,7 @@ because AI-TOD-v2 images can have up to 2,667 objects:
   [base_detector.py](https://github.com/xingyizhou/CenterNet/blob/master/src/lib/detectors/base_detector.py)
 
 With 100 detections per image, 26% of AI-TOD-v2 test objects are out of reach
-([`scripts/detection_cap_stats.py`](../../scripts/detection_cap_stats.py)), so
+([`scripts/data_stats/detection_cap_stats.py`](../../scripts/data_stats/detection_cap_stats.py)), so
 we raise both test limits to 1,500, the most the AI-TOD evaluation counts.
 
 ## 3. Weights

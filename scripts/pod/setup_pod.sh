@@ -2,11 +2,11 @@
 # Build env-modern and the CenterNet checkout on a RunPod pod.
 # Everything lives on the network volume at /workspace, so a new pod
 # only needs `source /workspace/envs/env-modern/bin/activate`.
-# Usage: bash scripts/setup_pod.sh   (from /workspace/code/tiny-object-detection)
+# Usage: bash scripts/pod/setup_pod.sh   (from /workspace/code/tiny-object-detection)
 set -euo pipefail
 
 WS=/workspace
-REPO="$(cd "$(dirname "$0")/.." && pwd)"
+REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 CENTERNET_COMMIT=4c50fd3a46bdf63dbf2082c5cbb3458d39579e6c
 MMDET_TAG=v3.3.0
 COCOAPI_AITOD_COMMIT=44a230ae5197cb89bf9e5e62f313cac3ad30c7af

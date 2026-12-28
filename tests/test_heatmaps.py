@@ -3,7 +3,7 @@ import os
 
 import numpy as np
 
-from baselines.heatmaps import crop_to_image, peaks_3x3, save_internals
+from common.heatmaps import crop_to_image, peaks_3x3, save_internals
 
 
 def test_crop_removes_centernet_padding():

@@ -1,4 +1,4 @@
-from baselines.sample import pick_sample
+from common.sample import pick_sample
 
 
 def make(n_images):

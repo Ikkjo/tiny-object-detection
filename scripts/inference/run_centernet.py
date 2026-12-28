@@ -13,7 +13,7 @@ Writes outputs/<model>/<run>/: settings.json, predictions.json, run.log and,
 for the images in --sample, internals/<image_id>.npz and PNGs.
 
 Usage (on the pod, env-modern):
-  python scripts/run_centernet.py --centernet /workspace/code/CenterNet \
+  python scripts/inference/run_centernet.py --centernet /workspace/code/CenterNet \
       --model centernet-dla34 --arch dla_34 \
       --weights /workspace/checkpoints/centernet-dla34/ctdet_coco_dla_2x.pth \
       --ann /workspace/data/coco/annotations/instances_val2017.json \
@@ -27,13 +27,13 @@ import json
 import os
 import sys
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
+SCRIPTS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # scripts/
+sys.path.insert(0, SCRIPTS)  # so that common/ imports
 
-from baselines.classes import AITOD_MAPPED_COCO_INDICES, COCO_IDS, coco_index  # noqa: E402
-from baselines.heatmaps import crop_to_image, peaks_3x3, save_internals  # noqa: E402
-from baselines.predictions import to_records  # noqa: E402
-from baselines.run_record import RunRecord, git_state, sha256_of  # noqa: E402
+from common.classes import AITOD_MAPPED_COCO_INDICES, COCO_IDS, coco_index  # noqa: E402
+from common.heatmaps import crop_to_image, peaks_3x3, save_internals  # noqa: E402
+from common.predictions import to_records  # noqa: E402
+from common.run_record import RunRecord, git_state, sha256_of  # noqa: E402
 
 
 # Exact COCO mean and std from CenterNet's src/lib/datasets/dataset/coco.py,
@@ -94,7 +94,7 @@ def main():
     p.add_argument("--flip", action="store_true")
     p.add_argument("--run", required=True)
     p.add_argument("--outputs", required=True)
-    p.add_argument("--sample", help="JSON from scripts/baselines/sample.py")
+    p.add_argument("--sample", help="JSON from scripts/common/sample.py")
     p.add_argument("--min-peak", type=float, default=0.01)
     p.add_argument("--limit", type=int, help="only the first N images (smoke tests)")
     p.add_argument("--overwrite", action="store_true")
@@ -129,7 +129,7 @@ def main():
         "mean": opt.mean, "std": opt.std,
         "down_ratio": opt.down_ratio, "num_images": len(images),
         "sample": args.sample, "min_peak": args.min_peak,
-        "our_repo": git_state(os.path.dirname(HERE)),
+        "our_repo": git_state(os.path.dirname(SCRIPTS)),
         "centernet_repo": git_state(args.centernet),
         "gpu": torch.cuda.get_device_name(0), "torch": torch.__version__,
         "started": datetime.datetime.now().isoformat(timespec="seconds"),

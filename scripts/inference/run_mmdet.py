@@ -15,7 +15,7 @@ Flip testing (CornerNet's published 41.2 AP) is done with MMDetection's own
 tools/test.py --tta, see docs/baseline-runs.md.
 
 Usage (on the pod, env-modern):
-  python scripts/run_mmdet.py --family cornernet --model cornernet-hourglass104 \
+  python scripts/inference/run_mmdet.py --family cornernet --model cornernet-hourglass104 \
       --config /workspace/code/mmdetection/configs/cornernet/cornernet_hourglass104_8xb6-210e-mstest_coco.py \
       --weights /workspace/checkpoints/cornernet-hourglass104/<file>.pth \
       --ann ... --images ... --target aitod --scale 1 --K 1500 \
@@ -28,14 +28,14 @@ import json
 import os
 import sys
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
+SCRIPTS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # scripts/
+sys.path.insert(0, SCRIPTS)  # so that common/ imports
 
-from baselines.classes import AITOD_MAPPED_COCO_INDICES, COCO_IDS, coco_index  # noqa: E402
-from baselines.heatmaps import crop_to_image, peaks_3x3, save_internals  # noqa: E402
-from baselines.mmdet_cfg import adapt_test_pipeline, set_max_detections  # noqa: E402
-from baselines.predictions import to_records  # noqa: E402
-from baselines.run_record import RunRecord, git_state, sha256_of  # noqa: E402
+from common.classes import AITOD_MAPPED_COCO_INDICES, COCO_IDS, coco_index  # noqa: E402
+from common.heatmaps import crop_to_image, peaks_3x3, save_internals  # noqa: E402
+from common.mmdet_cfg import adapt_test_pipeline, set_max_detections  # noqa: E402
+from common.predictions import to_records  # noqa: E402
+from common.run_record import RunRecord, git_state, sha256_of  # noqa: E402
 
 FAMILIES = ("cornernet", "centernet_update")
 
@@ -121,7 +121,7 @@ def main():
         "cornernet_num_dets": num_dets,
         "test_pipeline": [dict(s) for s in cfg.test_dataloader.dataset.pipeline],
         "num_images": len(images), "sample": args.sample, "min_peak": args.min_peak,
-        "our_repo": git_state(os.path.dirname(HERE)),
+        "our_repo": git_state(os.path.dirname(SCRIPTS)),
         "gpu": torch.cuda.get_device_name(0), "torch": torch.__version__,
         "started": datetime.datetime.now().isoformat(timespec="seconds"),
     })
